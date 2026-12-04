@@ -162,7 +162,7 @@ lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ip
 
 ## Row 1 {height=%20}
 ::: {.card title="Graph explanation"}
-These two lolipops visualziation is meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather conditon.
+These two lollipop visualizations are meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather condition.
 :::
 
 ## Row 2
