@@ -1,0 +1,272 @@
+---
+title: "Dashboard check-in"
+author: "Hoang Le, Reynard Koei, Zakariye Omer"
+date: today
+format:
+  dashboard:
+    scrolling: true
+    theme: simplex
+    embed-resources: true
+---
+<!-- Setup code for visualization -->
+```{r}
+#| echo: false
+
+# Importing library
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+# loading files
+accident_and_weather <- read.csv("accident_and_weather_data.csv")
+
+# Getting the year, months, the 5 types of injury, the precipitation, 
+#and average wind speed for each day from the df
+accident_and_weather <- accident_and_weather |>
+    select(year, month, Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month, No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, PRCP, AWND)
+
+# Createing a new a new columns to mark for days that rain
+accident_and_weather <- accident_and_weather |>
+    mutate(
+        didRain = if_else(PRCP > 0, 0, 1),
+    )
+
+# Group the data by Year and month, the crashes by injury is the same 
+# for each day of the same month so it is is fine to take the first value of the month,
+# we then take the total days that it rains  over the whole month, and the average wind
+# speed of the whole month
+accident_and_weather <- accident_and_weather |>
+    group_by(year, month) |>
+    summarize(
+        Fatal = first(Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        No_Apparent_Injurys = first(No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        Possible_Injury = first(Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        Suspected_Minor_Injury = first(Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        Suspected_Serious_Injury = first(Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        days_rain = sum(didRain, na.rm=TRUE),
+        avg_wind_speed = mean(AWND, na.rm=TRUE)
+    )
+# we remove the any row after august 2025 since there is no wind record
+accident_and_weather <- accident_and_weather |>
+    filter(year < 2024 | month <= 8)
+
+# replacing any NA Fatal accidents with 0
+accident_and_weather$Fatal <- accident_and_weather$Fatal |> replace_na(0)
+
+median_month_rain = accident_and_weather$days_rain |>
+    median()
+
+median_average_wind_speed = accident_and_weather$avg_wind_speed |>
+    median()
+
+# create two new columns to identify if the months have more
+# or less rain thean the median, and higher or lower wind speed than
+# the median
+accident_and_weather <- accident_and_weather |>
+    mutate(
+        moreRain = if_else(days_rain > median_month_rain, "more_rain", "less_rain"),
+        moreWindy = if_else(avg_wind_speed > median_average_wind_speed, "more_windy", "less_windy"),
+    )
+
+# create a dataframe that is group by months that have higher or lower wind speed than
+# the median and look at the total number of accidents for all types from
+# January 2011 to August 2025, pivot long every types of injury and pivot
+# by months that have higher or lower wind speed than the median
+windy_days_data <- accident_and_weather |>
+    group_by(moreWindy) |>
+    summarize(
+        No_Apparent_Injurys = sum(No_Apparent_Injurys),
+        Suspected_Minor_Injury = sum(Suspected_Minor_Injury),
+        Possible_Injury = sum(Possible_Injury),
+        Suspected_Serious_Injury = sum(Suspected_Serious_Injury),
+        Fatal = sum(Fatal)
+    ) |>
+    pivot_longer(!moreWindy, names_to = "types_of_injury", values_to = "number_of_injury") |>
+    pivot_wider(names_from = moreWindy, values_from = number_of_injury)
+
+# create a dataframe that is group by months that have higher or lower rain days than
+# the median and look at the total number of accidents for all types from
+# January 2011 to August 2025, pivot long every types of injury and pivot
+# by months that have higher or lower rain days than the median
+rainy_days_data <- accident_and_weather |>
+    group_by(moreRain) |>
+    summarize(
+        No_Apparent_Injurys = sum(No_Apparent_Injurys),
+        Suspected_Minor_Injury = sum(Suspected_Minor_Injury),
+        Possible_Injury = sum(Possible_Injury),
+        Suspected_Serious_Injury = sum(Suspected_Serious_Injury),
+        Fatal = sum(Fatal)
+    ) |>
+    pivot_longer(!moreRain, names_to = "types_of_injury", values_to = "number_of_injury") |>
+    pivot_wider(names_from = moreRain, values_from = number_of_injury)
+```
+
+
+# Introduction
+## Row 1
+
+::: {.card title="Topical Overview"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+## Row 2
+### Column 1
+
+::: {.card title="Number of Crashes source"}
+lorem ipsum lorem ipsum lorem ipsum
+
+- lorem ipsum lorem ipsum lorem ipsum 
+- lorem ipsum lorem ipsum lorem ipsum 
+- lorem ipsum lorem ipsum lorem ipsum 
+- lorem ipsum lorem ipsum lorem ipsum
+:::
+
+### Column 2
+
+::: {.card title="Seattle weather source"}
+lorem ipsum lorem ipsum lorem ipsum
+
+- lorem ipsum lorem ipsum lorem ipsum 
+- lorem ipsum lorem ipsum lorem ipsum 
+- lorem ipsum lorem ipsum lorem ipsum 
+- lorem ipsum lorem ipsum lorem ipsum
+:::
+
+## Row 3
+
+::: {.card title="Group Information"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum 
+:::
+
+# rain and wind correlation
+
+## Row 1
+::: {.card title="Graph explanation"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+## Row 2
+
+```{r}
+#| title: "visualization"
+print('dashboard here')
+```
+
+## Row 3
+::: {.card title="Analyzing the visualization"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+
+# accident distribution
+
+## Row 1 {height=%20}
+::: {.card title="Graph explanation"}
+These two lolipops visualziation is meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather conditon.
+:::
+
+## Row 2
+
+```{r}
+#| title: "visualization"
+#| fig-width: 13
+#| fig-height: 4
+
+print(ggplot(rainy_days_data) +
+    geom_segment(aes(y = reorder(types_of_injury, more_rain), x = less_rain, xend = more_rain), stat='identity', linewidth = 1.5) +
+    geom_point( aes(x=less_rain, y=reorder(types_of_injury, more_rain), color="less rain"), size=2 ) +
+    geom_point( aes(x=more_rain, y=reorder(types_of_injury, more_rain), color="more rain"), size=2 ) +
+    scale_x_log10() +
+    labs(
+        title = "Type of Injury VS number of accidents based on the rain days",
+        x = "Number of Crashes(January 2011 - August 2025)",
+        y = "Types of Injury",
+        color = "Months with:"
+    ) + 
+    scale_color_manual(values = c("more rain" = "red", "less rain" = "green")))
+
+print(ggplot(windy_days_data) +
+    geom_segment(aes(y = reorder(types_of_injury, more_windy), x = less_windy, xend = more_windy), stat='identity', linewidth = 1.5) +
+    geom_point( aes(x=less_windy, y=reorder(types_of_injury, more_windy), color="less wind"), size=2 ) +
+    geom_point( aes(x=more_windy, y=reorder(types_of_injury, more_windy), color="more wind"), size=2 ) +
+    scale_x_log10() +
+    labs(
+        title = "Type of Injury VS number of accidents based on the windy days",
+        x = "Number of Crashes(January 2011 - August 2025)",
+        y = "Types of Injury",
+        color = "Months with:"
+    ) + 
+    scale_color_manual(values = c("more wind" = "red", "less wind" = "green")))
+```
+
+## Row 3 {height=%20}
+::: {.card title="Analyzing the visualization"}
+This visualization indicates that there is an overall decrease in the number of crashes for every type of crash. Though, this might not mean that the road is safer during more windy and rainy days, but that there might be more less driver overall.
+:::
+
+## Row 4 {height=%10}
+::: {.card title="Inspiration for graphs"}
+- https://r-graph-gallery.com/303-lollipop-plot-with-2-values.html
+
+This is used to create a lolipop graph using the tools that was used in class I do not know how to create geom_segment.
+
+- https://guslipkin.medium.com/reordering-bar-and-column-charts-with-ggplot2-in-r-435fad1c643e
+
+Using the tool inclass I won't know how to re order my rows on my graphs so that it is more readable
+
+- https://forum.posit.co/t/adding-manual-legend-to-ggplot2/41651/3
+
+Using the tool in class I can't manually create my own legend, and a manual legned is needed since my geom point is being manually put in
+:::
+
+# temprature correlation
+
+## Row 1
+::: {.card title="Graph explanation"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+## Row 2
+
+```{r}
+#| title: "visualization"
+print('dashboard here')
+```
+
+## Row 3
+::: {.card title="Analyzing the visualization"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+# Takeaways
+
+## Row 1
+
+### Row 1 Column 1
+
+::: {.card title="rain, wind and accidents summary"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+### Row 1 Column 2
+
+::: {.card title="accidents distribution summary"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+### Row 1 Column 3
+
+::: {.card title="temparature and wind summary"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+## Row 2
+::: {.card title="conclusion"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
+## Row 3
+::: {.card title="take away"}
+lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+:::
+
