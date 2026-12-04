@@ -1,5 +1,5 @@
 ---
-title: "Dashboard check-in"
+title: "Weather and Accidents in Seattle"
 author: "Hoang Le, Reynard Koei, Zakariye Omer"
 date: today
 format:
