@@ -28,7 +28,7 @@ accident_and_weather <- accident_and_weather |>
 # Createing a new a new columns to mark for days that rain
 accident_and_weather <- accident_and_weather |>
     mutate(
-        didRain = if_else(PRCP > 0, 0, 1),
+        didRain = if_else(PRCP > 0, 1, 0),
     )
 
 # Group the data by Year and month, the crashes by injury is the same 
@@ -102,40 +102,110 @@ rainy_days_data <- accident_and_weather |>
 ```
 
 
+<!-- Headline numbers for the Introduction page -->
+```{r}
+#| echo: false
+
+# The value boxes on the landing page need totals for the whole study period.
+# The joined CSV repeats each month's crash counts on every day of that month,
+# so we keep one row per month with distinct() before adding them up;
+# summing the daily rows directly would count every crash about 30 times.
+intro_raw <- read.csv("accident_and_weather_data.csv")
+
+intro_months <- intro_raw |>
+    distinct(year, month,
+             Total.Crashes..ALL.CRASHES..by.month,
+             Total.Crashes..FATAL.AND.SUSPECTED.SERIOUS.INJURY.CRASHES..by.month)
+
+intro_total_crashes <- sum(intro_months$Total.Crashes..ALL.CRASHES..by.month, na.rm = TRUE)
+intro_severe_crashes <- sum(intro_months$Total.Crashes..FATAL.AND.SUSPECTED.SERIOUS.INJURY.CRASHES..by.month, na.rm = TRUE)
+
+# Rain is recorded daily, so here we count days (not months) with any measurable rain.
+intro_rain_days <- sum(intro_raw$PRCP > 0, na.rm = TRUE)
+```
+
 # Introduction
-## Row 1
+
+## Row {height="18%"}
+
+```{r}
+#| content: valuebox
+#| title: "Police-reported crashes in Seattle, 2011–2025"
+list(
+  icon = "car-front",
+  color = "primary",
+  value = format(intro_total_crashes, big.mark = ",")
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Fatal or suspected serious injury crashes"
+list(
+  icon = "exclamation-triangle",
+  color = "danger",
+  value = format(intro_severe_crashes, big.mark = ",")
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Days with measurable rain at Boeing Field"
+list(
+  icon = "cloud-rain",
+  color = "info",
+  value = format(intro_rain_days, big.mark = ",")
+)
+```
+
+## Row
+
+### Column {width="62%"}
 
 ::: {.card title="Topical Overview"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+Anyone who drives in Seattle has been told to slow down when the roads are wet, and national data suggests the warning is worth taking seriously. According to the [Federal Highway Administration's Road Weather Management Program](https://ops.fhwa.dot.gov/weather/roadimpact.htm), about 745,000 crashes a year in the United States (roughly 12% of all crashes) happened in adverse weather between 2019 and 2023, and these crashes killed about 3,800 people a year. Most of them happened in rain or mist rather than snow or fog. Washington State has also set a goal, through its [Target Zero plan](https://wtsc.wa.gov/wp-content/uploads/2024/10/2024-Washington-Target-Zero-Plan_FINAL_10-31-2024.pdf), of eliminating traffic deaths and serious injuries by 2030. What national statistics do not tell us is how much weather actually changes crash risk in a city like Seattle, where rain is the normal condition for much of the year and snow is rare.
+
+Our project asks three big-picture questions about Seattle:
+
+1. **What is the risk of the months with more rain and wind compared to months with less rain and wind?**
+2. **How does the crash distribution change when wind or precipitation increase or decrease?**
+3. **Does temperature correlate with the number of accidents?**
+
+To answer these questions, we combine two public datasets. The first is monthly counts of police-reported crashes from the [Washington State Department of Transportation (WSDOT) Crash Data Portal](https://remoteapps.wsdot.wa.gov/highwaysafety/collision/data/portal/public/). The second is daily weather records for the Seattle Boeing Field station from the [NOAA National Centers for Environmental Information (NCEI) Global Historical Climatology Network – Daily](https://www.ncei.noaa.gov/access/search/datasets/daily-summaries). We joined the two by year and month, which gives us 180 months of crashes and weather from January 2011 to December 2025.
+
+We think this question matters because almost everyone in Seattle drives, rides, walks, or bikes on the same roads in the same weather. Transportation safety staff in Washington decide when to run safety campaigns, when to treat roads, and where to focus enforcement, so knowing which conditions line up with more crashes, or with more serious ones, can help them use limited resources well. Everyday drivers also benefit from knowing whether the conditions they face most often in Seattle carry a measurable difference in risk, rather than relying only on general advice.
+
+There are also ethical questions and limitations to keep in mind. Our crash data only includes crashes that were reported to police, so minor crashes that were never reported are missing, and reporting habits may have changed over time (crash counts drop sharply after 2019). All of our weather comes from one station, which may not reflect conditions across the whole city, and because the crash data is monthly, we can only compare monthly weather with monthly crash totals. This means our results show associations, not causes, and it would be irresponsible to claim that a particular crash was caused by the weather. The data is aggregated and does not identify any person, which protects privacy, but it also means we cannot see whether some neighborhoods or groups of road users are affected more than others, which is an important fairness question we cannot answer with these datasets.
 :::
 
-## Row 2
-### Column 1
+### Column {width="38%"}
 
-::: {.card title="Number of Crashes source"}
-lorem ipsum lorem ipsum lorem ipsum
+::: {.card title="Seattle Driving in the Rain"}
+{"add image"}
 
-- lorem ipsum lorem ipsum lorem ipsum 
-- lorem ipsum lorem ipsum lorem ipsum 
-- lorem ipsum lorem ipsum lorem ipsum 
-- lorem ipsum lorem ipsum lorem ipsum
+*Rain is Seattle's most common form of bad weather: Boeing Field recorded measurable rain on about 2,000 of the roughly 5,500 days in our study period.*
 :::
 
-### Column 2
+## Row
 
-::: {.card title="Seattle weather source"}
-lorem ipsum lorem ipsum lorem ipsum
+### Column
 
-- lorem ipsum lorem ipsum lorem ipsum 
-- lorem ipsum lorem ipsum lorem ipsum 
-- lorem ipsum lorem ipsum lorem ipsum 
-- lorem ipsum lorem ipsum lorem ipsum
+::: {.card title="Data Context: Crash Data (WSDOT)"}
+Our crash data comes from the [WSDOT Crash Data Portal](https://remoteapps.wsdot.wa.gov/highwaysafety/collision/data/portal/public/), which is also listed in the federal open data catalog at [data.gov](https://catalog.data.gov/dataset/state-crash-data), showing that it is publicly available. The data was created by the **Washington State Department of Transportation**. Every record starts as a Police Traffic Collision Report that a law enforcement officer fills out at the scene of a crash, and WSDOT's crash data analysts then review and code those reports. We downloaded the "Officer Reported Collisions by Month and Year" summary tables for the City of Seattle, which count crashes in each month and break them down by the most severe injury in the crash (fatal, suspected serious injury, suspected minor injury, possible injury, or no apparent injury) and by road type (city street or state route).
+
+The data covers January 2011 through December 2025. After we reshaped the 15 summary tables, it has 180 monthly records (15 years × 12 months) that together count 163,664 crashes, including 3,483 fatal or suspected serious injury crashes. Crashes for 2025 may still be preliminary, because WSDOT finalizes each year's data in the middle of the following year.
+
+A major benefit of this data is that it is close to a complete count of reported crashes in Seattle, not a small sample, and it covers 15 full years of every season. Its main shortcoming is that it only includes crashes that police recorded. Minor crashes that drivers settle on their own are left out, so the true number of crashes is higher than what we see, and any change in reporting (like the sharp drop after 2019) can look like a change in safety. The tables also do not record the weather at the time of each crash, which is why we need a second dataset.
 :::
 
-## Row 3
+### Column
 
-::: {.card title="Group Information"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum 
+::: {.card title="Data Context: Weather Data (NOAA NCEI)"}
+Our weather data comes from the [Global Historical Climatology Network – Daily (GHCN-Daily)](https://www.ncei.noaa.gov/access/search/datasets/daily-summaries), which is publicly available from NOAA, and every column is defined in NOAA's [official codebook](https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/doc/readme.txt). The data was created by the **National Oceanic and Atmospheric Administration's National Centers for Environmental Information (NCEI)**, which collects measurements from weather station instruments, runs quality checks on them, and publishes them as the official national weather archive. The database is described in Menne et al. (2012) in the *Journal of Atmospheric and Oceanic Technology*. We downloaded the daily records for one station, Seattle Boeing Field (station USW00024234), which records daily rainfall, high and low temperatures, average wind speed, and flags for events such as fog and thunder.
+
+For 2011 through 2025, the station has 5,464 daily records out of 5,479 possible days, so 15 days are missing entirely. Within those records, rainfall is missing on 31 days, temperatures on 44 days, and average wind speed on 133 days, including every day from September to December 2025. The station recorded measurable rain on 2,071 days, but its snowfall and snow depth columns are completely empty after 2011, so we cannot measure snow directly and instead look at days when the low temperature reached freezing.
+
+The benefit of this sample is that it is a long, continuous, and quality-checked daily record taken with the same instruments in the same place, which makes months easy to compare with each other. Its shortcoming is that it is a single point in south Seattle, near sea level, so it may miss heavier rain or icy conditions in hillier or more northern parts of the city. Because we average the daily weather into monthly values to match the crash data, a month with a few severe storms can look similar to a month with steady light rain.
 :::
 
 # rain and wind correlation
@@ -162,7 +232,7 @@ lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ip
 
 ## Row 1 {height=%20}
 ::: {.card title="Graph explanation"}
-These two lollipop visualizations are meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather condition.
+These two lolipops visualziation is meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather conditon. We encode the x axis as the number of crashes, and the y axis as the type of injury. We also encode days with more severe weather as red and days with less severe weather as green. Additionally the black line shows the difference between the days with less or more severe weather.
 :::
 
 ## Row 2
@@ -240,33 +310,122 @@ lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ip
 
 # Takeaways
 
-## Row 1
+## Row
 
-### Row 1 Column 1
+### Column
 
-::: {.card title="rain, wind and accidents summary"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+::: {.card title="Takeaway 1: Rainier Months Have More Crashes"}
+Months with more rainy days than the median (more than 12) averaged **963 crashes**, compared with **863 crashes** in drier months, about 12% more. Total monthly rainfall also moves with crash counts (correlation of about 0.31). Part of this gap comes from timing: 2011–2019 was both rainier (12.4 rainy days per month versus 10.2) and had far more crashes overall (about 1,080 per month versus 653 after 2019). When we compare months from the same period, rainier months still have more crashes, but the difference shrinks to about 2% in 2011–2019 and 5% in 2020–2025. The busiest month on average is October (1,023 crashes), which is also when the number of rainy days nearly doubles compared with September (from about 7 to about 14), as the fall rains return after a dry summer.
 :::
 
-### Row 1 Column 2
+### Column
 
-::: {.card title="accidents distribution summary"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+::: {.card title="Takeaway 2: Rain Brings More Crashes, but a Smaller Share Are Severe"}
+The crash distribution shifts toward less serious crashes when it rains more. In rainier months, **1.83%** of crashes were fatal or suspected serious injury crashes, compared with **2.42%** in drier months, and rainier months actually had fewer severe crashes per month (17.6 versus 20.9). The share of severe crashes is highest in July and August (about 2.8%), the driest months of the year. Windier months showed the same direction but a smaller gap (2.01% severe versus 2.20%). One possible explanation is that drivers slow down on wet roads, which could lead to more low-speed collisions but fewer high-speed ones, while dry summer months bring faster driving and more people walking and biking. Our data cannot confirm the reason, but the pattern is consistent across both time periods.
 :::
 
-### Row 1 Column 3
+### Column
 
-::: {.card title="temparature and wind summary"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+::: {.card title="Takeaway 3: Wind and Temperature Show Little Connection"}
+Unlike rain, wind and temperature do not line up with crash counts in a meaningful way. Windier months averaged slightly *fewer* crashes than calmer months (890 versus 942), and average wind speed has essentially no correlation with monthly crashes (about −0.02). Temperature has only a very weak relationship: the correlation between monthly crashes and the average daily high is about 0.07, and with the average daily low it is about 0.11. Freezing conditions are rare at Boeing Field (about 460 freezing days in 15 years), and months with three or more freezing nights averaged slightly fewer crashes (873 versus 927), possibly because people drive less during cold snaps. Because the station has no snow data after 2011, we could not test snow or ice directly.
 :::
 
-## Row 2
-::: {.card title="conclusion"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+## Row
+
+### Column {width="55%"}
+
+::: {.card title="Answering Our Big-Picture Questions"}
+For our first question, about the risk in months with more rain and wind, we found that rain and wind behave very differently. Months with more rainy days carry a modestly higher number of crashes, especially when we compare months within the same period, while windier months do not have more crashes at all. This suggests that, at least in Seattle, rain is the weather condition that matters most for how many crashes happen, which matches the national pattern that most weather-related crashes happen in rain.
+
+For our second question, about how the crash distribution changes, we found that more precipitation shifts crashes toward the less severe end. Total crashes go up in rainier months, but the share and the number of fatal and serious injury crashes go down, and the most severe crashes are concentrated in the dry summer months. Changes in wind barely change the distribution. The table to the right shows these comparisons side by side, using the average number of crashes per month rather than total crashes, because the "more" and "less" groups do not contain the same number of months.
+
+For our third question, whether temperature correlates with the number of accidents, the answer is that it barely does. The correlations are very weak, and freezing months do not have more crashes. Together, our findings suggest that bad weather in Seattle is less about extreme cold or wind and more about rain, and that rain is linked to more frequent but less serious crashes.
 :::
 
-## Row 3
-::: {.card title="take away"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+### Column {width="45%"}
+
+```{r}
+#| title: "Summary Table: Crashes in More vs. Less Rainy and Windy Months"
+
+# To back up Takeaways 1 and 2, we rebuild one row per month from the joined data.
+# A day with any measurable rain (PRCP > 0) counts as a rainy day, and wind is
+# converted from tenths of m/s to m/s. We split months at the median like the
+# Question 2 page, but compare AVERAGE crashes per month instead of totals,
+# because the two groups do not have the same number of months.
+takeaway_months <- read.csv("accident_and_weather_data.csv") |>
+  group_by(year, month) |>
+  summarize(
+    total_crashes = first(Total.Crashes..ALL.CRASHES..by.month),
+    severe_crashes = first(Total.Crashes..FATAL.AND.SUSPECTED.SERIOUS.INJURY.CRASHES..by.month),
+    rain_days = sum(PRCP > 0, na.rm = TRUE),
+    avg_wind = mean(AWND, na.rm = TRUE) / 10,
+    .groups = "drop"
+  )
+
+rain_split <- takeaway_months |>
+  mutate(group = if_else(rain_days > median(rain_days), "More rainy days", "Fewer rainy days"))
+
+# Sep-Dec 2025 have no wind readings, so those months are left out of the wind comparison only.
+wind_split <- takeaway_months |>
+  filter(!is.na(avg_wind)) |>
+  mutate(group = if_else(avg_wind > median(avg_wind), "Windier", "Calmer"))
+
+bind_rows(rain_split, wind_split) |>
+  group_by(group) |>
+  summarize(
+    months = n(),
+    avg_crashes = round(mean(total_crashes)),
+    avg_severe = round(mean(severe_crashes), 1),
+    pct_severe = round(100 * sum(severe_crashes) / sum(total_crashes), 2)
+  ) |>
+  arrange(match(group, c("Fewer rainy days", "More rainy days", "Calmer", "Windier"))) |>
+  knitr::kable(col.names = c("Months with...", "Number of months",
+                             "Avg. crashes per month", "Avg. severe crashes per month",
+                             "% of crashes that were severe"))
+```
+
+## Row
+
+### Column
+
+::: {.card title="Are We Overestimating or Underestimating?"}
+Our data almost certainly **underestimates** the total number of crashes, because it only counts crashes reported to police, and minor crashes are the ones most likely to go unreported. This also means the share of severe crashes may be **overestimated**, especially after 2019: severe crashes per month rose from about 17.5 to 22.2, but less serious crashes fell much more sharply, which may partly reflect fewer minor crashes being reported rather than roads simply becoming more dangerous.
+
+For the effect of rain, our two biases point in opposite directions. Comparing all rainy and dry months together **overestimates** the rain effect (about 12%), because the rainier years were also the years with more crashes overall; comparing within the same period gives a smaller and more realistic 2–5%. At the same time, working with monthly data likely **underestimates** how risky it is to drive in the rain itself. A "rainy" month still contains many dry days, so crashes that happen in the rain get mixed together with crashes on dry days. We also do not know how much people drove each month, so if people drive less in bad weather, the risk per mile driven in the rain is higher than the crash counts alone suggest. Finally, a single weather station may not capture the rain or ice that drivers actually experienced elsewhere in the city.
 :::
 
+### Column
+
+::: {.card title="Future Directions"}
+The biggest improvement would be to move from monthly totals to individual crashes. WSDOT's detailed crash records, which are available through a public records request, include the date, time, and the road surface and weather conditions the officer recorded, which would let us compare crashes on rainy days and dry days directly instead of comparing whole months. We would also like to add traffic volume data, so we could calculate crash rates per mile driven and separate "more crashes" from "more driving."
+
+We would also like to use more than one weather station, such as Sea-Tac, which has snow measurements, so that we can study snow and ice instead of relying on freezing temperatures. Expanding the analysis to Eastern Washington, where snow and freezing temperatures are much more common, would let us test whether the patterns we found in rainy Seattle hold in a very different climate. Finally, we want to look more closely at the jump in crashes every October to test whether the first heavy rains after a dry summer are especially dangerous.
+:::
+
+# Group Information
+
+## Row {height="25%"}
+
+::: {.card title="About Our Group"}
+Our group is interested in how Seattle's weather, especially rain, wind, and cold, relates to the number and severity of traffic crashes in the city. We are three University of Washington students in INFO 201 (Lab 10:30–11:30 AM, TA Tamara Luu) who worked on this dashboard together.
+:::
+
+## Row
+
+### Column
+
+::: {.card title="Hoang Le"}
+**Hoang Le**(Computer Science Major student, Universtiy of Washington, hoangl6@uw.edu), I am intrested in cleaning up and data wrangling unfamiliar data. For this assignments I am just curious about the why driving instructor tell us to slow down the during certain weather condition and whether the warning is valid. I am an aspiring data engineer and this assignments will help me get to know this field. 
+:::
+
+### Column
+
+::: {.card title="Zakariye Omer"}
+**Zakariye Omer** (pre-major in Informatics, University of Washington; zakio@uw.edu) I'm curious whether certain weather conditions make driving less safe and raise the risk of crashes. I plan to major in informatics and wants to build skills in data analysis and visualization by working with real-world datasets.
+:::
+
+### Column
+
+::: {.card title="Reynard Koei"}
+**Reynard Koei** 
+:::
