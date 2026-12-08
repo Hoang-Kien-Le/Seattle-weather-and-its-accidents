@@ -295,7 +295,7 @@ ggplotly(ggplot(q1_monthly, aes(x = month_date, y = avg_daily_precip_mm)) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Average Daily Precipitation by Month (2011–Aug 2025)",
        x = "Year", y = "Average daily precipitation during month (mm)") +
-  theme_minimal())
+  theme_minimal(), tooltip = "y")
 ```
 
 ## Row 3 {height=%20}
@@ -313,7 +313,7 @@ ggplotly(ggplot(q1_monthly, aes(x = month_date, y = avg_wind_ms)) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Average Wind Speed by Month (2011–Aug 2025)",
        x = "Year", y = "Average wind speed (m/s)") +
-  theme_minimal())
+  theme_minimal(), tooltip = "y")
 ```
 
 ## Row 5
@@ -330,7 +330,7 @@ ggplotly(ggplot(q1_monthly, aes(x = month_date, y = total_crashes)) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Monthly Traffic Crashes (2011–Aug 2025)",
        x = "Year", y = "Number of crashes per month") +
-  theme_minimal())
+  theme_minimal(), tooltip = "y")
 ```
 
 ## Row 7
@@ -482,7 +482,7 @@ ggplotly(ggplot(q3_monthly, aes(x = avg_tmax_C, y = total_crashes)) +
   labs(title = "Average Maximum Temperature vs. Monthly Crashes",
        subtitle = "January 2011–August 2025",
        x = "Monthly mean of daily TMAX (°C)", y = "Monthly crash count") +
-  theme_minimal())
+  theme_minimal(), tooltip = "y")
 ```
 
 ## Row 3 {height=%20}
@@ -499,7 +499,7 @@ ggplotly(ggplot(q3_monthly, aes(x = avg_tmin_C, y = total_crashes)) +
   labs(title = "Average Minimum Temperature vs. Monthly Crashes",
        subtitle = "January 2011–August 2025",
        x = "Monthly mean of daily TMIN (°C)", y = "Monthly crash count") +
-  theme_minimal())
+  theme_minimal(), tooltip = "y")
 ```
 
 <!-- we got the correlation coefficient using this code 
