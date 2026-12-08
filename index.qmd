@@ -363,7 +363,7 @@ cat("Pearson correlation: wind vs. crashes = ",
  -->
 
 ## Row 8
-::: {.card title="Conclusion for Question 1"}
+::: {.card title="Conclusion"}
 Over January 2011 through August 2025, the observed **average daily precipitation** has a modest positive association with monthly crash counts (Pearson *r* ≈ **0.32**): wetter months averaged approximately **958 crashes**, compared with approximately **873 crashes** in drier months (around **9.8% higher**). Mean wind speed has almost no linear association with crashes (*r* ≈ **−0.02**): windier months averaged approximately **890 crashes**, compared with approximately **942** for calmer months.
 
 **Interpretation:** In this dataset, higher precipitation is associated with somewhat more recorded crashes, while higher average wind speed is not associated with more crashes. These are observational comparisons, **not measures of an individual's crash risk or proof of causation**. Traffic volume, road conditions, seasonality, and the long-term trend in crash reporting/counts could influence the patterns. The August 2025 weather month is incomplete because wind readings stop on August 26.
@@ -512,7 +512,7 @@ cat("TMIN vs. crashes, Pearson r:", round(correlation_tmin, 3), "\n")
  -->
 
 ## Row 5
-::: {.card title="Conclusion for Question 3"}
+::: {.card title="Conclusion"}
 Between January 2011 and August 2025, the monthly average of daily maximum temperature has a **very weak positive** relationship with monthly crashes (Pearson *r* ≈ **0.073**). Monthly average daily minimum temperature also has a **weak positive** relationship (*r* ≈ **0.109**). The scatterplots show substantial variation in crash counts at similar temperatures.
 
 **Interpretation:** Average monthly temperature does **not** appear to be a strong linear predictor of crash totals in these data. This does not mean temperature has no effect on driving safety; extreme temperatures, snowfall/ice, traffic volume, seasonal travel, and year-to-year trends may matter and are not isolated by this analysis. **Correlation does not demonstrate causation.**
