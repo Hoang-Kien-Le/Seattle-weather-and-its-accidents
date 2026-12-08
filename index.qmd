@@ -12,6 +12,8 @@ format:
 ```{r}
 #| echo: false
 
+
+## part 2 code
 # Importing library
 library(dplyr)
 library(ggplot2)
@@ -20,12 +22,13 @@ library(tidyr)
 # loading files
 accident_and_weather <- read.csv("accident_and_weather_data.csv")
 
+## part 2 code 
 # Getting the year, months, the 5 types of injury, the precipitation, 
 #and average wind speed for each day from the df
 accident_and_weather <- accident_and_weather |>
     select(year, month, Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month, No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, PRCP, AWND)
 
-# Createing a new a new columns to mark for days that rain
+# Creating a new a new columns to mark for days that rain
 accident_and_weather <- accident_and_weather |>
     mutate(
         didRain = if_else(PRCP > 0, 1, 0),
@@ -75,11 +78,11 @@ accident_and_weather <- accident_and_weather |>
 windy_days_data <- accident_and_weather |>
     group_by(moreWindy) |>
     summarize(
-        No_Apparent_Injurys = sum(No_Apparent_Injurys),
-        Suspected_Minor_Injury = sum(Suspected_Minor_Injury),
-        Possible_Injury = sum(Possible_Injury),
-        Suspected_Serious_Injury = sum(Suspected_Serious_Injury),
-        Fatal = sum(Fatal)
+        No_Apparent_Injurys = mean(No_Apparent_Injurys),
+        Suspected_Minor_Injury = mean(Suspected_Minor_Injury),
+        Possible_Injury = mean(Possible_Injury),
+        Suspected_Serious_Injury = mean(Suspected_Serious_Injury),
+        Fatal = mean(Fatal)
     ) |>
     pivot_longer(!moreWindy, names_to = "types_of_injury", values_to = "number_of_injury") |>
     pivot_wider(names_from = moreWindy, values_from = number_of_injury)
@@ -91,14 +94,73 @@ windy_days_data <- accident_and_weather |>
 rainy_days_data <- accident_and_weather |>
     group_by(moreRain) |>
     summarize(
-        No_Apparent_Injurys = sum(No_Apparent_Injurys),
-        Suspected_Minor_Injury = sum(Suspected_Minor_Injury),
-        Possible_Injury = sum(Possible_Injury),
-        Suspected_Serious_Injury = sum(Suspected_Serious_Injury),
-        Fatal = sum(Fatal)
+        No_Apparent_Injurys = mean(No_Apparent_Injurys),
+        Suspected_Minor_Injury = mean(Suspected_Minor_Injury),
+        Possible_Injury = mean(Possible_Injury),
+        Suspected_Serious_Injury = mean(Suspected_Serious_Injury),
+        Fatal = mean(Fatal)
     ) |>
     pivot_longer(!moreRain, names_to = "types_of_injury", values_to = "number_of_injury") |>
     pivot_wider(names_from = moreRain, values_from = number_of_injury)
+
+##### part 1 and part 3 code
+
+# Load the combined dataset
+weather_crashes <- read.csv("accident_and_weather_data.csv")
+
+# Find the monthly total crashes column
+crash_col <- grep(
+  "^Total[.]Crashes.*ALL[.]CRASHES.*by[.]month$",
+  names(weather_crashes),
+  value = TRUE
+)
+
+# Check that exactly one matching column exists
+stopifnot(length(crash_col) == 1)
+
+# Convert DATE into an actual date column
+weather_crashes <- weather_crashes |>
+  mutate(date = as.Date(DATE))
+
+# The original join repeats the **same monthly crash total** for each daily weather observation. We use `first()` to retain that number just once per month rather than summing repeated totals. Wind (`AWND`) and precipitation (`PRCP`) use the raw daily measurement values. In the NOAA-style CSV these fields are stored in tenths of m/s and tenths of mm respectively, so we divide by 10.
+
+# For precipitation we use **average daily precipitation per observed day within each month**, rather than the raw sum, so a month with fewer observations (such as August 2025) is not automatically lower just because there are fewer observed days. We also calculate total recorded rainfall for context.
+
+q1_monthly <- weather_crashes |>
+  filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
+  group_by(year, month) |>
+  summarize(
+    avg_daily_precip_mm = mean(PRCP, na.rm = TRUE) / 10,
+    total_recorded_precip_mm = sum(PRCP, na.rm = TRUE) / 10,
+    avg_wind_ms = mean(AWND, na.rm = TRUE) / 10,
+    precip_observations = sum(!is.na(PRCP)),
+    wind_observations = sum(!is.na(AWND)),
+    total_crashes = first(.data[[crash_col]]),
+    .groups = "drop"
+  ) |>
+  mutate(month_date = as.Date(sprintf("%04d-%02d-01", year, month))) |>
+  arrange(month_date)
+
+stopifnot(nrow(q1_monthly) == 176)
+stopifnot(!anyDuplicated(q1_monthly$month_date))
+
+## part 3 code
+
+q3_monthly <- weather_crashes |>
+  filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
+  group_by(year, month) |>
+  summarize(
+    avg_tmax_C = mean(TMAX, na.rm = TRUE) / 10,
+    avg_tmin_C = mean(TMIN, na.rm = TRUE) / 10,
+    tmax_observations = sum(!is.na(TMAX)),
+    tmin_observations = sum(!is.na(TMIN)),
+    total_crashes = first(.data[[crash_col]]),
+    .groups = "drop"
+  ) |>
+  mutate(month_date = as.Date(sprintf("%04d-%02d-01", year, month))) |>
+  arrange(month_date)
+
+stopifnot(nrow(q3_monthly) == 176)
 ```
 
 
@@ -210,29 +272,115 @@ The benefit of this sample is that it is a long, continuous, and quality-checked
 
 # rain and wind correlation
 
-## Row 1
-::: {.card title="Graph explanation"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+
+::: {.card title="What is the difference in monthly traffic crashes between months with higher and lower precipitation and wind speed?"} 
+:::
+
+## Row 1 {height=%20}
+::: {.card title="Average monthly precipitation (line graph)"}
+Each point is one calendar month. The vertical axis represents the **average daily rainfall recorded during that month** in millimeters, not the total rainfall across the month. Peaks show wetter months and valleys show drier months. Note that missing daily observations may affect the estimates.
 :::
 
 ## Row 2
 
 ```{r}
 #| title: "visualization"
-print('dashboard here')
+#| fig-width: 10
+#| fig-height: 7
+ggplot(q1_monthly, aes(x = month_date, y = avg_daily_precip_mm)) +
+  geom_line(color = "#3977A6", linewidth = 0.65) +
+  geom_point(color = "#3977A6", size = 0.65) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  labs(title = "Average Daily Precipitation by Month (2011–Aug 2025)",
+       x = "Year", y = "Average daily precipitation during month (mm)") +
+  theme_minimal()
 ```
 
-## Row 3
-::: {.card title="Analyzing the visualization"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+## Row 3 {height=%20}
+::: {.card title="Average monthly wind speed (line graph)"}
+This graph tracks **mean daily wind speed** within each month, in meters per second. The wind series stops in **August 2025** because later values are missing from the combined data. August 2025 includes only available observations through August 26.
+:::
+
+## Row 4
+
+```{r}
+#| title: "visualization"
+ggplot(q1_monthly, aes(x = month_date, y = avg_wind_ms)) +
+  geom_line(color = "#9A5EAA", linewidth = 0.65) +
+  geom_point(color = "#9A5EAA", size = 0.65) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  labs(title = "Average Wind Speed by Month (2011–Aug 2025)",
+       x = "Year", y = "Average wind speed (m/s)") +
+  theme_minimal()
+```
+
+## Row 5
+::: {.card title="Monthly crash totals (line graph)"}
+This is the number of crashes recorded for each month (not the sum of repeated daily rows). Looking at the three line graphs together can reveal which periods had more rain, stronger wind, and more crashes, but similar timing does not establish that weather caused crashes.
+:::
+
+## Row 6
+
+```{r}
+ggplot(q1_monthly, aes(x = month_date, y = total_crashes)) +
+  geom_line(color = "#CA6B37", linewidth = 0.65) +
+  geom_point(color = "#CA6B37", size = 0.65) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  labs(title = "Monthly Traffic Crashes (2011–Aug 2025)",
+       x = "Year", y = "Number of crashes per month") +
+  theme_minimal()
+```
+
+## Row 7
+::: {.card title="Compare wetter vs. drier months and windier vs. calmer months"}
+The lines above describe trends over time. To answer **“more versus less”** directly, we split months at the median precipitation and wind speed and calculate the **average number of crashes per month** in each category. Using averages rather than total crashes makes the comparison fair even when groups contain different numbers of months.
+:::
+
+<!-- 
+we go the correlation coeffcient using this code
+precip_median <- median(q1_monthly$avg_daily_precip_mm, na.rm = TRUE)
+wind_median <- median(q1_monthly$avg_wind_ms, na.rm = TRUE)
+
+q1_grouped <- q1_monthly |>
+  mutate(
+    rain_group = if_else(avg_daily_precip_mm > precip_median, "Wetter", "Drier"),
+    wind_group = if_else(avg_wind_ms > wind_median, "Windier", "Calmer")
+  )
+
+rain_comparison <- q1_grouped |>
+  group_by(rain_group) |>
+  summarize(months = n(), avg_monthly_crashes = mean(total_crashes), .groups = "drop")
+wind_comparison <- q1_grouped |>
+  group_by(wind_group) |>
+  summarize(months = n(), avg_monthly_crashes = mean(total_crashes), .groups = "drop")
+
+print(rain_comparison)
+print(wind_comparison)
+cat("Pearson correlation: rain vs. crashes = ",
+    round(cor(q1_monthly$avg_daily_precip_mm, q1_monthly$total_crashes), 3), "\n", sep = "")
+cat("Pearson correlation: wind vs. crashes = ",
+    round(cor(q1_monthly$avg_wind_ms, q1_monthly$total_crashes), 3), "\n", sep = "")
+ -->
+
+## Row 8
+::: {.card title="Conclusion for Question 1"}
+Over January 2011 through August 2025, the observed **average daily precipitation** has a modest positive association with monthly crash counts (Pearson *r* ≈ **0.32**): wetter months averaged approximately **958 crashes**, compared with approximately **873 crashes** in drier months (around **9.8% higher**). Mean wind speed has almost no linear association with crashes (*r* ≈ **−0.02**): windier months averaged approximately **890 crashes**, compared with approximately **942** for calmer months.
+
+**Interpretation:** In this dataset, higher precipitation is associated with somewhat more recorded crashes, while higher average wind speed is not associated with more crashes. These are observational comparisons, **not measures of an individual's crash risk or proof of causation**. Traffic volume, road conditions, seasonality, and the long-term trend in crash reporting/counts could influence the patterns. The August 2025 weather month is incomplete because wind readings stop on August 26.
+
+**Data source:** The group's `accident_and_weather_data.csv` joined dataset. Monthly crash counts are used only once per month.
 :::
 
 
+
+
 # accident distribution
+::: {.card title="How does the crash distribution change when wind or precipitation increase or decrease?"}
+:::
 
 ## Row 1 {height=%20}
 ::: {.card title="Graph explanation"}
-These two lolipops visualziation is meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather conditon. We encode the x axis as the number of crashes, and the y axis as the type of injury. We also encode days with more severe weather as red and days with less severe weather as green. Additionally the black line shows the difference between the days with less or more severe weather.
+These two lolipops visualziation is meant to show the difference in each type of injury from a less dangerous weather condition to a more dangerous weather conditon. We encode the x axis as the average number of crashes across all the months, and the y axis as the type of injury. We also encode days with more severe weather as red and days with less severe weather as green. Additionally the black line shows the difference between the days with less or more severe weather.
 :::
 
 ## Row 2
@@ -246,7 +394,6 @@ print(ggplot(rainy_days_data) +
     geom_segment(aes(y = reorder(types_of_injury, more_rain), x = less_rain, xend = more_rain), stat='identity', linewidth = 1.5) +
     geom_point( aes(x=less_rain, y=reorder(types_of_injury, more_rain), color="less rain"), size=2 ) +
     geom_point( aes(x=more_rain, y=reorder(types_of_injury, more_rain), color="more rain"), size=2 ) +
-    scale_x_log10() +
     labs(
         title = "Type of Injury VS number of accidents based on the rain days",
         x = "Number of Crashes(January 2011 - August 2025)",
@@ -259,7 +406,6 @@ print(ggplot(windy_days_data) +
     geom_segment(aes(y = reorder(types_of_injury, more_windy), x = less_windy, xend = more_windy), stat='identity', linewidth = 1.5) +
     geom_point( aes(x=less_windy, y=reorder(types_of_injury, more_windy), color="less wind"), size=2 ) +
     geom_point( aes(x=more_windy, y=reorder(types_of_injury, more_windy), color="more wind"), size=2 ) +
-    scale_x_log10() +
     labs(
         title = "Type of Injury VS number of accidents based on the windy days",
         x = "Number of Crashes(January 2011 - August 2025)",
@@ -271,14 +417,39 @@ print(ggplot(windy_days_data) +
 
 ## Row 3 {height=%20}
 ::: {.card title="Analyzing the visualization"}
-This visualization indicates that there is an overall decrease in the number of crashes for every type of crash. Though, this might not mean that the road is safer during more windy and rainy days, but that there might be more less driver overall.
+Looking at the distribution:
+
+- Most crashes will have no apparent injury.
+- There are only a few cases where there are serious injuries or fatal crashes.
+- The distribution doesn’t change much when the weather shifts.
+
+The visualization above indicates that there is an **overall increase in the number of accidents in the months with more rain**:
+
+- There are about **91 more crashes** with **no injury** in the rainier month.
+- There are about **13 fewer crashes** with **suspected minor injury** in the rainier month.
+- There are about **31 more crashes** with **possible injury** in the rainy month.
+- There are about **3 fewer crashes** with **suspected serious injury** in the rainy month.
+- There are about **0.3 more crashes** with **fatal injury** in the rainy month.
+
+The visualization below indicates that there is an **overall decrease in the number of accidents in the windier months**:
+
+- There are about **20 more** crashes with **no injury** in the calmer month.
+- There are about **16 more** crashes with **suspected minor injury** in the calmer month.
+- There are about **16 more** crashes with **possible injury** in the calmer month
+- There are about **3 more** crashes with **suspected serious injury** in the calmer month.
+- There are about **0.1 more** crashes with **fatal injury** in the calmer month.
+:::
+
+## Row 3 {height=%20}
+::: {.card title="Conclusion"}
+This visualization indicates that there is an overall decrease in the number of crashes when the weather is windy. We can also see that the number of accidents in rainy weather increases. Other than that, we can see that the overall distribution of the types of accidents stayed about the same, indicating that the chance of getting into a serious accident doesn’t change, but the chance of getting into an accident of any type in rainy months increases, and the chance of getting into an accident of any type in windier months decreases.
 :::
 
 ## Row 4 {height=%10}
 ::: {.card title="Inspiration for graphs"}
 - https://r-graph-gallery.com/303-lollipop-plot-with-2-values.html
 
-This is used to create a lolipop graph using the tools that was used in class I do not know how to create geom_segment.
+This is used to create a lolipop graph using the tools that was used in class. I do not know how to create geom_segment, this helped me show the reader the difference between the more sever weather months and the milder weather months, without showing 4 visualization.
 
 - https://guslipkin.medium.com/reordering-bar-and-column-charts-with-ggplot2-in-r-435fad1c643e
 
@@ -291,22 +462,64 @@ Using the tool in class I can't manually create my own legend, and a manual legn
 
 # temprature correlation
 
+::: {.card title="Does temperature correlate with the number of traffic crashes?"}
+:::
+
 ## Row 1
-::: {.card title="Graph explanation"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+::: {.card title="Mean daily maximum temperature vs. crashes"}
+Each dot represents one month. A straight fitted line provides a quick view of the direction of the linear association. The scattering of points shows how much the crash totals vary even for months with similar temperatures.
 :::
 
 ## Row 2
 
 ```{r}
 #| title: "visualization"
-print('dashboard here')
+ggplot(q3_monthly, aes(x = avg_tmax_C, y = total_crashes)) +
+  geom_point(alpha = 0.6, color = "#B96B3C") +
+  geom_smooth(method = "lm", se = FALSE, color = "#3D657F") +
+  labs(title = "Average Maximum Temperature vs. Monthly Crashes",
+       subtitle = "January 2011–August 2025",
+       x = "Monthly mean of daily TMAX (°C)", y = "Monthly crash count") +
+  theme_minimal()
 ```
 
-## Row 3
-::: {.card title="Analyzing the visualization"}
-lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum lorem ipsum
+## Row 3 {height=%20}
+::: {.card title="Mean daily minimum temperature vs. crashes"}
+This plot repeats the comparison using monthly averages of daily minimum temperature. A small positive trend with substantial scatter would indicate a weak relationship rather than a strong predictor of crash counts.
 :::
+
+## Row 4
+```{r}
+#| title: "visualization"
+ggplot(q3_monthly, aes(x = avg_tmin_C, y = total_crashes)) +
+  geom_point(alpha = 0.6, color = "#806AB1") +
+  geom_smooth(method = "lm", se = FALSE, color = "#3D657F") +
+  labs(title = "Average Minimum Temperature vs. Monthly Crashes",
+       subtitle = "January 2011–August 2025",
+       x = "Monthly mean of daily TMIN (°C)", y = "Monthly crash count") +
+  theme_minimal()
+```
+
+<!-- we got the correlation coefficient using this code 
+
+correlation_tmax <- cor(q3_monthly$avg_tmax_C, q3_monthly$total_crashes,
+                        use = "complete.obs", method = "pearson")
+correlation_tmin <- cor(q3_monthly$avg_tmin_C, q3_monthly$total_crashes,
+                        use = "complete.obs", method = "pearson")
+
+cat("TMAX vs. crashes, Pearson r:", round(correlation_tmax, 3), "\n")
+cat("TMIN vs. crashes, Pearson r:", round(correlation_tmin, 3), "\n")
+ -->
+
+## Row 5
+::: {.card title="Conclusion for Question 3"}
+Between January 2011 and August 2025, the monthly average of daily maximum temperature has a **very weak positive** relationship with monthly crashes (Pearson *r* ≈ **0.073**). Monthly average daily minimum temperature also has a **weak positive** relationship (*r* ≈ **0.109**). The scatterplots show substantial variation in crash counts at similar temperatures.
+
+**Interpretation:** Average monthly temperature does **not** appear to be a strong linear predictor of crash totals in these data. This does not mean temperature has no effect on driving safety; extreme temperatures, snowfall/ice, traffic volume, seasonal travel, and year-to-year trends may matter and are not isolated by this analysis. **Correlation does not demonstrate causation.**
+
+**Data source:** The group's `accident_and_weather_data.csv` joined dataset.
+:::
+
 
 # Takeaways
 
