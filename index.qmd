@@ -26,7 +26,8 @@ accident_and_weather <- read.csv("accident_and_weather_data.csv")
 accident_and_weather <- accident_and_weather |>
     select(year, month, Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month, No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, PRCP, AWND)
 
-# Creating a new a new columns to mark for days that rain
+# Creating a new a new columns to mark for days that rain this 
+# is for adding up the raining days in the future
 accident_and_weather <- accident_and_weather |>
     mutate(
         didRain = if_else(PRCP > 0, 1, 0),
@@ -34,8 +35,9 @@ accident_and_weather <- accident_and_weather |>
 
 # Group the data by Year and month, the crashes by injury is the same 
 # for each day of the same month so it is is fine to take the first value of the month,
-# we then take the total days that it rains  over the whole month, and the average wind
-# speed of the whole month
+# we then take the total days that it rain over the whole month, and the average wind
+# speed of the whole month we use the average wind speed because adding
+# up the wind speed doesn't make any logical sense
 accident_and_weather <- accident_and_weather |>
     group_by(year, month) |>
     summarize(
@@ -62,7 +64,7 @@ median_average_wind_speed = accident_and_weather$avg_wind_speed |>
 
 # create two new columns to identify if the months have more
 # or less rain thean the median, and higher or lower wind speed than
-# the median
+# the median this is to differentiate between the better and worst weather
 accident_and_weather <- accident_and_weather |>
     mutate(
         moreRain = if_else(days_rain > median_month_rain, "more_rain", "less_rain"),
@@ -73,6 +75,7 @@ accident_and_weather <- accident_and_weather |>
 # the median and look at the total number of accidents for all types from
 # January 2011 to August 2025, pivot long every types of injury and pivot
 # by months that have higher or lower wind speed than the median
+# this is for making the visualzation easier
 windy_days_data <- accident_and_weather |>
     group_by(moreWindy) |>
     summarize(
@@ -89,6 +92,7 @@ windy_days_data <- accident_and_weather |>
 # the median and look at the total number of accidents for all types from
 # January 2011 to August 2025, pivot long every types of injury and pivot
 # by months that have higher or lower rain days than the median
+# this is for making the visualzation easier
 rainy_days_data <- accident_and_weather |>
     group_by(moreRain) |>
     summarize(
