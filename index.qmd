@@ -16,6 +16,7 @@ format:
 library(dplyr)
 library(ggplot2)
 library(tidyr)
+library(plotly)
 
 # loading files
 accident_and_weather <- read.csv("accident_and_weather_data.csv")
@@ -288,13 +289,13 @@ Each point is one calendar month. The vertical axis represents the **average dai
 #| title: "visualization"
 #| fig-width: 10
 #| fig-height: 7
-ggplot(q1_monthly, aes(x = month_date, y = avg_daily_precip_mm)) +
+ggplotly(ggplot(q1_monthly, aes(x = month_date, y = avg_daily_precip_mm)) +
   geom_line(color = "#3977A6", linewidth = 0.65) +
   geom_point(color = "#3977A6", size = 0.65) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Average Daily Precipitation by Month (2011–Aug 2025)",
        x = "Year", y = "Average daily precipitation during month (mm)") +
-  theme_minimal()
+  theme_minimal())
 ```
 
 ## Row 3 {height=%20}
@@ -306,13 +307,13 @@ This graph tracks **mean daily wind speed** within each month, in meters per sec
 
 ```{r}
 #| title: "visualization"
-ggplot(q1_monthly, aes(x = month_date, y = avg_wind_ms)) +
+ggplotly(ggplot(q1_monthly, aes(x = month_date, y = avg_wind_ms)) +
   geom_line(color = "#9A5EAA", linewidth = 0.65) +
   geom_point(color = "#9A5EAA", size = 0.65) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Average Wind Speed by Month (2011–Aug 2025)",
        x = "Year", y = "Average wind speed (m/s)") +
-  theme_minimal()
+  theme_minimal())
 ```
 
 ## Row 5
@@ -323,13 +324,13 @@ This is the number of crashes recorded for each month (not the sum of repeated d
 ## Row 6
 
 ```{r}
-ggplot(q1_monthly, aes(x = month_date, y = total_crashes)) +
+ggplotly(ggplot(q1_monthly, aes(x = month_date, y = total_crashes)) +
   geom_line(color = "#CA6B37", linewidth = 0.65) +
   geom_point(color = "#CA6B37", size = 0.65) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Monthly Traffic Crashes (2011–Aug 2025)",
        x = "Year", y = "Number of crashes per month") +
-  theme_minimal()
+  theme_minimal())
 ```
 
 ## Row 7
@@ -475,13 +476,13 @@ Each dot represents one month. A straight fitted line provides a quick view of t
 
 ```{r}
 #| title: "visualization"
-ggplot(q3_monthly, aes(x = avg_tmax_C, y = total_crashes)) +
+ggplotly(ggplot(q3_monthly, aes(x = avg_tmax_C, y = total_crashes)) +
   geom_point(alpha = 0.6, color = "#B96B3C") +
   geom_smooth(method = "lm", se = FALSE, color = "#3D657F") +
   labs(title = "Average Maximum Temperature vs. Monthly Crashes",
        subtitle = "January 2011–August 2025",
        x = "Monthly mean of daily TMAX (°C)", y = "Monthly crash count") +
-  theme_minimal()
+  theme_minimal())
 ```
 
 ## Row 3 {height=%20}
@@ -492,13 +493,13 @@ This plot repeats the comparison using monthly averages of daily minimum tempera
 ## Row 4
 ```{r}
 #| title: "visualization"
-ggplot(q3_monthly, aes(x = avg_tmin_C, y = total_crashes)) +
+ggplotly(ggplot(q3_monthly, aes(x = avg_tmin_C, y = total_crashes)) +
   geom_point(alpha = 0.6, color = "#806AB1") +
   geom_smooth(method = "lm", se = FALSE, color = "#3D657F") +
   labs(title = "Average Minimum Temperature vs. Monthly Crashes",
        subtitle = "January 2011–August 2025",
        x = "Monthly mean of daily TMIN (°C)", y = "Monthly crash count") +
-  theme_minimal()
+  theme_minimal())
 ```
 
 <!-- we got the correlation coefficient using this code 
