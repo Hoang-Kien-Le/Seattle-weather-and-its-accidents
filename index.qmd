@@ -629,7 +629,7 @@ Our group is interested in how Seattle's weather, especially rain, wind, and col
 ### Column
 
 ::: {.card title="Hoang Le"}
-**Hoang Le**(Computer Science Major student, Universtiy of Washington, hoangl6@uw.edu), I am intrested in cleaning up and data wrangling unfamiliar data. For this assignments I am just curious about the why driving instructor tell us to slow down the during certain weather condition and whether the warning is valid. I am an aspiring data engineer and this assignments will help me get to know this field. 
+**Hoang Le**(Computer Science Major student, Universtiy of Washington, hoangl6@uw.edu) I am intrested in cleaning up and data wrangling unfamiliar data. For this assignments I am just curious about the why driving instructor tell us to slow down the during certain weather condition and whether the warning is valid. I am an aspiring data engineer and this assignments will help me get to know this field. 
 :::
 
 ### Column
@@ -641,5 +641,5 @@ Our group is interested in how Seattle's weather, especially rain, wind, and col
 ### Column
 
 ::: {.card title="Reynard Koei"}
-**Reynard Koei** 
+**Reynard Koei**Reynard Koei (Informatics Major, University of Washington, reynard@uw.edu) I'm interested in how data can help us better understand and solve real-world problems. For this project, I worked on data wrangling by calculating monthly average temperatures and creating graphs to compare them with traffic crashes. I also enjoy finding patterns in data and learning how data analysis can be used to make better decisions.
 :::
