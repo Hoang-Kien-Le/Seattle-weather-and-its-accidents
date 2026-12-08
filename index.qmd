@@ -105,7 +105,7 @@ rainy_days_data <- accident_and_weather |>
     pivot_longer(!moreRain, names_to = "types_of_injury", values_to = "number_of_injury") |>
     pivot_wider(names_from = moreRain, values_from = number_of_injury)
 
-##### part 1 and part 3 code
+##### Question 1 and Question 3 code
 
 # Load the combined dataset
 weather_crashes <- read.csv("accident_and_weather_data.csv")
@@ -124,6 +124,7 @@ stopifnot(length(crash_col) == 1)
 weather_crashes <- weather_crashes |>
   mutate(date = as.Date(DATE))
 
+## Question 1 df
 # The original join repeats the **same monthly crash total** for each daily weather observation. We use `first()` to retain that number just once per month rather than summing repeated totals. Wind (`AWND`) and precipitation (`PRCP`) use the raw daily measurement values. In the NOAA-style CSV these fields are stored in tenths of m/s and tenths of mm respectively, so we divide by 10.
 
 # For precipitation we use **average daily precipitation per observed day within each month**, rather than the raw sum, so a month with fewer observations (such as August 2025) is not automatically lower just because there are fewer observed days. We also calculate total recorded rainfall for context.
@@ -146,8 +147,8 @@ q1_monthly <- weather_crashes |>
 stopifnot(nrow(q1_monthly) == 176)
 stopifnot(!anyDuplicated(q1_monthly$month_date))
 
-## part 3 code
-
+## question 3 df
+# Temperature measurements are stored in tenths of °C, so divide by 10. We ignore missing temperature measurements when calculating averages. Importantly, we keep the repeated monthly crash count **once per year-month**.
 q3_monthly <- weather_crashes |>
   filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
   group_by(year, month) |>
