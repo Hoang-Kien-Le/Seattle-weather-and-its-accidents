@@ -11,8 +11,6 @@ format:
 <!-- Setup code for visualization -->
 ```{r}
 #| echo: false
-
-
 ## part 2 code
 # Importing library
 library(dplyr)
@@ -243,8 +241,6 @@ There are also ethical questions and limitations to keep in mind. Our crash data
 ### Column {width="38%"}
 
 ::: {.card title="Seattle Driving in the Rain"}
-{"add image"}
-
 *Rain is Seattle's most common form of bad weather: Boeing Field recorded measurable rain on about 2,000 of the roughly 5,500 days in our study period.*
 :::
 
