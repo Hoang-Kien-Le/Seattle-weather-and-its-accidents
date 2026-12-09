@@ -391,7 +391,7 @@ print(ggplot(rainy_days_data) +
     geom_point( aes(x=more_rain, y=reorder(types_of_injury, more_rain), color="more rain"), size=2 ) +
     labs(
         title = "Type of Injury VS number of accidents based on the rain days",
-        x = "Number of Crashes(January 2011 - August 2025)",
+        x = "Average Number of Crashes",
         y = "Types of Injury",
         color = "Months with:"
     ) + 
@@ -403,7 +403,7 @@ print(ggplot(windy_days_data) +
     geom_point( aes(x=more_windy, y=reorder(types_of_injury, more_windy), color="more wind"), size=2 ) +
     labs(
         title = "Type of Injury VS number of accidents based on the windy days",
-        x = "Number of Crashes(January 2011 - August 2025)",
+        x = "Average Number of Crashes",
         y = "Types of Injury",
         color = "Months with:"
     ) + 
@@ -570,7 +570,7 @@ Unlike rain, wind and temperature do not line up with crash counts in a meaningf
 ::: {.card title="Answering Our Big-Picture Questions"}
 For our first question, about the risk in months with more rain and wind, we found that rain and wind behave very differently. Months with more rainy days carry a modestly higher number of crashes, especially when we compare months within the same period, while windier months do not have more crashes at all. This suggests that, at least in Seattle, rain is the weather condition that matters most for how many crashes happen, which matches the national pattern that most weather-related crashes happen in rain.
 
-For our second question, about how the crash distribution changes, we found that more precipitation shifts crashes toward the less severe end. Total crashes go up in rainier months, but the share and the number of fatal and serious injury crashes go down, and the most severe crashes are concentrated in the dry summer months. Changes in wind barely change the distribution. The table to the right shows these comparisons side by side, using the average number of crashes per month rather than total crashes, because the "more" and "less" groups do not contain the same number of months.
+For our second question, about how the crash distribution changes, we found that more precipitation shifts crashes toward the less severe end. Total crashes go up in rainier months, but the share and the number of fatal and serious injury crashes go down, and the most severe crashes are concentrated in the dry summer months. Changes in wind barely change the distribution. The table to the right shows these comparisons side by side.
 
 For our third question, whether temperature correlates with the number of accidents, the answer is that it barely does. The correlations are very weak, and freezing months do not have more crashes. Together, our findings suggest that bad weather in Seattle is less about extreme cold or wind and more about rain, and that rain is linked to more frequent but less serious crashes.
 :::
