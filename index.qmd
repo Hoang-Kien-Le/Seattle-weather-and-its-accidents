@@ -11,103 +11,15 @@ format:
 <!-- Setup code for visualization -->
 ```{r}
 #| echo: false
-## part 2 code
 # Importing library
 library(dplyr)
 library(ggplot2)
 library(tidyr)
 library(plotly)
 
-# loading files
-accident_and_weather <- read.csv("accident_and_weather_data.csv")
 
-## part 2 code 
-# Getting the year, months, the 5 types of injury, the precipitation, 
-#and average wind speed for each day from the df
-accident_and_weather <- accident_and_weather |>
-    select(year, month, Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month, No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, PRCP, AWND)
 
-# Creating a new a new columns to mark for days that rain this 
-# is for adding up the raining days in the future
-accident_and_weather <- accident_and_weather |>
-    mutate(
-        didRain = if_else(PRCP > 0, 1, 0),
-    )
-
-# Group the data by Year and month, the crashes by injury is the same 
-# for each day of the same month so it is is fine to take the first value of the month,
-# we then take the total days that it rain over the whole month, and the average wind
-# speed of the whole month we use the average wind speed because adding
-# up the wind speed doesn't make any logical sense
-accident_and_weather <- accident_and_weather |>
-    group_by(year, month) |>
-    summarize(
-        Fatal = first(Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
-        No_Apparent_Injurys = first(No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
-        Possible_Injury = first(Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
-        Suspected_Minor_Injury = first(Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
-        Suspected_Serious_Injury = first(Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
-        days_rain = sum(didRain, na.rm=TRUE),
-        avg_wind_speed = mean(AWND, na.rm=TRUE)
-    )
-# we remove the any row after august 2025 since there is no wind record
-accident_and_weather <- accident_and_weather |>
-    filter(year < 2024 | month <= 8)
-
-# replacing any NA Fatal accidents with 0
-accident_and_weather$Fatal <- accident_and_weather$Fatal |> replace_na(0)
-
-median_month_rain = accident_and_weather$days_rain |>
-    median()
-
-median_average_wind_speed = accident_and_weather$avg_wind_speed |>
-    median()
-
-# create two new columns to identify if the months have more
-# or less rain thean the median, and higher or lower wind speed than
-# the median this is to differentiate between the better and worst weather
-accident_and_weather <- accident_and_weather |>
-    mutate(
-        moreRain = if_else(days_rain > median_month_rain, "more_rain", "less_rain"),
-        moreWindy = if_else(avg_wind_speed > median_average_wind_speed, "more_windy", "less_windy"),
-    )
-
-# create a dataframe that is group by months that have higher or lower wind speed than
-# the median and look at the total number of accidents for all types from
-# January 2011 to August 2025, pivot long every types of injury and pivot
-# by months that have higher or lower wind speed than the median
-# this is for making the visualzation easier
-windy_days_data <- accident_and_weather |>
-    group_by(moreWindy) |>
-    summarize(
-        No_Apparent_Injurys = mean(No_Apparent_Injurys),
-        Suspected_Minor_Injury = mean(Suspected_Minor_Injury),
-        Possible_Injury = mean(Possible_Injury),
-        Suspected_Serious_Injury = mean(Suspected_Serious_Injury),
-        Fatal = mean(Fatal)
-    ) |>
-    pivot_longer(!moreWindy, names_to = "types_of_injury", values_to = "number_of_injury") |>
-    pivot_wider(names_from = moreWindy, values_from = number_of_injury)
-
-# create a dataframe that is group by months that have higher or lower rain days than
-# the median and look at the total number of accidents for all types from
-# January 2011 to August 2025, pivot long every types of injury and pivot
-# by months that have higher or lower rain days than the median
-# this is for making the visualzation easier
-rainy_days_data <- accident_and_weather |>
-    group_by(moreRain) |>
-    summarize(
-        No_Apparent_Injurys = mean(No_Apparent_Injurys),
-        Suspected_Minor_Injury = mean(Suspected_Minor_Injury),
-        Possible_Injury = mean(Possible_Injury),
-        Suspected_Serious_Injury = mean(Suspected_Serious_Injury),
-        Fatal = mean(Fatal)
-    ) |>
-    pivot_longer(!moreRain, names_to = "types_of_injury", values_to = "number_of_injury") |>
-    pivot_wider(names_from = moreRain, values_from = number_of_injury)
-
-##### Question 1 and Question 3 code
-
+##### Question 1 and Question 3 setup
 # Load the combined dataset
 weather_crashes <- read.csv("accident_and_weather_data.csv")
 
@@ -125,46 +37,9 @@ stopifnot(length(crash_col) == 1)
 weather_crashes <- weather_crashes |>
   mutate(date = as.Date(DATE))
 
-## Question 1 df
-# The original join repeats the **same monthly crash total** for each daily weather observation. We use `first()` to retain that number just once per month rather than summing repeated totals. Wind (`AWND`) and precipitation (`PRCP`) use the raw daily measurement values. In the NOAA-style CSV these fields are stored in tenths of m/s and tenths of mm respectively, so we divide by 10.
-
-# For precipitation we use **average daily precipitation per observed day within each month**, rather than the raw sum, so a month with fewer observations (such as August 2025) is not automatically lower just because there are fewer observed days. We also calculate total recorded rainfall for context.
-
-q1_monthly <- weather_crashes |>
-  filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
-  group_by(year, month) |>
-  summarize(
-    avg_daily_precip_mm = mean(PRCP, na.rm = TRUE) / 10,
-    total_recorded_precip_mm = sum(PRCP, na.rm = TRUE) / 10,
-    avg_wind_ms = mean(AWND, na.rm = TRUE) / 10,
-    precip_observations = sum(!is.na(PRCP)),
-    wind_observations = sum(!is.na(AWND)),
-    total_crashes = first(.data[[crash_col]]),
-    .groups = "drop"
-  ) |>
-  mutate(month_date = as.Date(sprintf("%04d-%02d-01", year, month))) |>
-  arrange(month_date)
-
-stopifnot(nrow(q1_monthly) == 176)
-stopifnot(!anyDuplicated(q1_monthly$month_date))
-
-## question 3 df
-# Temperature measurements are stored in tenths of °C, so divide by 10. We ignore missing temperature measurements when calculating averages. Importantly, we keep the repeated monthly crash count **once per year-month**.
-q3_monthly <- weather_crashes |>
-  filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
-  group_by(year, month) |>
-  summarize(
-    avg_tmax_C = mean(TMAX, na.rm = TRUE) / 10,
-    avg_tmin_C = mean(TMIN, na.rm = TRUE) / 10,
-    tmax_observations = sum(!is.na(TMAX)),
-    tmin_observations = sum(!is.na(TMIN)),
-    total_crashes = first(.data[[crash_col]]),
-    .groups = "drop"
-  ) |>
-  mutate(month_date = as.Date(sprintf("%04d-%02d-01", year, month))) |>
-  arrange(month_date)
-
-stopifnot(nrow(q3_monthly) == 176)
+## question 2 setup
+# loading files
+accident_and_weather <- read.csv("accident_and_weather_data.csv")
 ```
 
 
@@ -279,6 +154,34 @@ The benefit of this sample is that it is a long, continuous, and quality-checked
 :::
 
 ## Row 1 {height=%20}
+<!-- Data wrangling  -->
+```{r}
+#| echo: false
+## Question 1 df
+# The original join repeats the **same monthly crash total** for each daily weather observation. We use `first()` to retain that number just once per month rather than summing repeated totals. Wind (`AWND`) and precipitation (`PRCP`) use the raw daily measurement values. In the NOAA-style CSV these fields are stored in tenths of m/s and tenths of mm respectively, so we divide by 10.
+
+# For precipitation we use **average daily precipitation per observed day within each month**, rather than the raw sum, so a month with fewer observations (such as August 2025) is not automatically lower just because there are fewer observed days. We also calculate total recorded rainfall for context.
+
+q1_monthly <- weather_crashes |>
+  filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
+  group_by(year, month) |>
+  summarize(
+    avg_daily_precip_mm = mean(PRCP, na.rm = TRUE) / 10,
+    total_recorded_precip_mm = sum(PRCP, na.rm = TRUE) / 10,
+    avg_wind_ms = mean(AWND, na.rm = TRUE) / 10,
+    precip_observations = sum(!is.na(PRCP)),
+    wind_observations = sum(!is.na(AWND)),
+    total_crashes = first(.data[[crash_col]]),
+    .groups = "drop"
+  ) |>
+  mutate(month_date = as.Date(sprintf("%04d-%02d-01", year, month))) |>
+  arrange(month_date)
+
+stopifnot(nrow(q1_monthly) == 176)
+stopifnot(!anyDuplicated(q1_monthly$month_date))
+```
+
+
 ::: {.card title="Average monthly precipitation (line graph)"}
 Each point is one calendar month. The vertical axis represents the **average daily rainfall recorded during that month** in millimeters, not the total rainfall across the month. Peaks show wetter months and valleys show drier months. Note that missing daily observations may affect the estimates.
 :::
@@ -286,7 +189,6 @@ Each point is one calendar month. The vertical axis represents the **average dai
 ## Row 2
 
 ```{r}
-#| title: "visualization"
 #| fig-width: 10
 #| fig-height: 7
 ggplotly(ggplot(q1_monthly, aes(x = month_date, y = avg_daily_precip_mm)) +
@@ -306,7 +208,8 @@ This graph tracks **mean daily wind speed** within each month, in meters per sec
 ## Row 4
 
 ```{r}
-#| title: "visualization"
+#| fig-width: 10
+#| fig-height: 7
 ggplotly(ggplot(q1_monthly, aes(x = month_date, y = avg_wind_ms)) +
   geom_line(color = "#9A5EAA", linewidth = 0.65) +
   geom_point(color = "#9A5EAA", size = 0.65) +
@@ -324,6 +227,8 @@ This is the number of crashes recorded for each month (not the sum of repeated d
 ## Row 6
 
 ```{r}
+#| fig-width: 10
+#| fig-height: 7
 ggplotly(ggplot(q1_monthly, aes(x = month_date, y = total_crashes)) +
   geom_line(color = "#CA6B37", linewidth = 0.65) +
   geom_point(color = "#CA6B37", size = 0.65) +
@@ -337,9 +242,9 @@ ggplotly(ggplot(q1_monthly, aes(x = month_date, y = total_crashes)) +
 ::: {.card title="Compare wetter vs. drier months and windier vs. calmer months"}
 The lines above describe trends over time. To answer **“more versus less”** directly, we split months at the median precipitation and wind speed and calculate the **average number of crashes per month** in each category. Using averages rather than total crashes makes the comparison fair even when groups contain different numbers of months.
 :::
-
+<!-- Data wrangling  -->
 <!-- 
-we go the correlation coeffcient using this code
+we get the correlation coeffcient using this code
 precip_median <- median(q1_monthly$avg_daily_precip_mm, na.rm = TRUE)
 wind_median <- median(q1_monthly$avg_wind_ms, na.rm = TRUE)
 
@@ -386,6 +291,94 @@ These two lolipops visualziation is meant to show the difference in each type of
 :::
 
 ## Row 2
+<!-- Data wrangling  -->
+```{r}
+#| echo: false
+## part 2 code 
+# Getting the year, months, the 5 types of injury, the precipitation, 
+#and average wind speed for each day from the df
+accident_and_weather <- accident_and_weather |>
+    select(year, month, Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month, No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month, PRCP, AWND)
+
+# Creating a new a new columns to mark for days that rain this 
+# is for adding up the raining days in the future
+accident_and_weather <- accident_and_weather |>
+    mutate(
+        didRain = if_else(PRCP > 0, 1, 0),
+    )
+
+# Group the data by Year and month, the crashes by injury is the same 
+# for each day of the same month so it is is fine to take the first value of the month,
+# we then take the total days that it rain over the whole month, and the average wind
+# speed of the whole month we use the average wind speed because adding
+# up the wind speed doesn't make any logical sense
+accident_and_weather <- accident_and_weather |>
+    group_by(year, month) |>
+    summarize(
+        Fatal = first(Fatal.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        No_Apparent_Injurys = first(No.Apparent.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        Possible_Injury = first(Possible.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        Suspected_Minor_Injury = first(Suspected.Minor.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        Suspected_Serious_Injury = first(Suspected.Serious.Injury.Crashes..CRASHES.BY.INJURY.TYPE..by.month),
+        days_rain = sum(didRain, na.rm=TRUE),
+        avg_wind_speed = mean(AWND, na.rm=TRUE)
+    )
+# we remove the any row after august 2025 since there is no wind record
+accident_and_weather <- accident_and_weather |>
+    filter(year < 2024 | month <= 8)
+
+# replacing any NA Fatal accidents with 0
+accident_and_weather$Fatal <- accident_and_weather$Fatal |> replace_na(0)
+
+median_month_rain = accident_and_weather$days_rain |>
+    median()
+
+median_average_wind_speed = accident_and_weather$avg_wind_speed |>
+    median()
+
+# create two new columns to identify if the months have more
+# or less rain thean the median, and higher or lower wind speed than
+# the median this is to differentiate between the better and worst weather
+accident_and_weather <- accident_and_weather |>
+    mutate(
+        moreRain = if_else(days_rain > median_month_rain, "more_rain", "less_rain"),
+        moreWindy = if_else(avg_wind_speed > median_average_wind_speed, "more_windy", "less_windy"),
+    )
+
+# create a dataframe that is group by months that have higher or lower wind speed than
+# the median and look at the total number of accidents for all types from
+# January 2011 to August 2025, pivot long every types of injury and pivot
+# by months that have higher or lower wind speed than the median
+# this is for making the visualzation easier
+windy_days_data <- accident_and_weather |>
+    group_by(moreWindy) |>
+    summarize(
+        No_Apparent_Injurys = mean(No_Apparent_Injurys),
+        Suspected_Minor_Injury = mean(Suspected_Minor_Injury),
+        Possible_Injury = mean(Possible_Injury),
+        Suspected_Serious_Injury = mean(Suspected_Serious_Injury),
+        Fatal = mean(Fatal)
+    ) |>
+    pivot_longer(!moreWindy, names_to = "types_of_injury", values_to = "number_of_injury") |>
+    pivot_wider(names_from = moreWindy, values_from = number_of_injury)
+
+# create a dataframe that is group by months that have higher or lower rain days than
+# the median and look at the total number of accidents for all types from
+# January 2011 to August 2025, pivot long every types of injury and pivot
+# by months that have higher or lower rain days than the median
+# this is for making the visualzation easier
+rainy_days_data <- accident_and_weather |>
+    group_by(moreRain) |>
+    summarize(
+        No_Apparent_Injurys = mean(No_Apparent_Injurys),
+        Suspected_Minor_Injury = mean(Suspected_Minor_Injury),
+        Possible_Injury = mean(Possible_Injury),
+        Suspected_Serious_Injury = mean(Suspected_Serious_Injury),
+        Fatal = mean(Fatal)
+    ) |>
+    pivot_longer(!moreRain, names_to = "types_of_injury", values_to = "number_of_injury") |>
+    pivot_wider(names_from = moreRain, values_from = number_of_injury)
+```
 
 ```{r}
 #| title: "visualization"
@@ -468,6 +461,29 @@ Using the tool in class I can't manually create my own legend, and a manual legn
 :::
 
 ## Row 1
+<!-- Data wrangling  -->
+```{r}
+#| echo: false
+## question 3 df
+# Temperature measurements are stored in tenths of °C, so divide by 10. We ignore missing temperature measurements when calculating averages. Importantly, we keep the repeated monthly crash count **once per year-month**.
+q3_monthly <- weather_crashes |>
+  filter(date >= as.Date("2011-01-01"), date <= as.Date("2025-08-31")) |>
+  group_by(year, month) |>
+  summarize(
+    avg_tmax_C = mean(TMAX, na.rm = TRUE) / 10,
+    avg_tmin_C = mean(TMIN, na.rm = TRUE) / 10,
+    tmax_observations = sum(!is.na(TMAX)),
+    tmin_observations = sum(!is.na(TMIN)),
+    total_crashes = first(.data[[crash_col]]),
+    .groups = "drop"
+  ) |>
+  mutate(month_date = as.Date(sprintf("%04d-%02d-01", year, month))) |>
+  arrange(month_date)
+
+stopifnot(nrow(q3_monthly) == 176)
+```
+
+
 ::: {.card title="Mean daily maximum temperature vs. crashes"}
 Each dot represents one month. A straight fitted line provides a quick view of the direction of the linear association. The scattering of points shows how much the crash totals vary even for months with similar temperatures.
 :::
@@ -475,7 +491,8 @@ Each dot represents one month. A straight fitted line provides a quick view of t
 ## Row 2
 
 ```{r}
-#| title: "visualization"
+#| fig-width: 10
+#| fig-height: 7
 ggplotly(ggplot(q3_monthly, aes(x = avg_tmax_C, y = total_crashes)) +
   geom_point(alpha = 0.6, color = "#B96B3C") +
   geom_smooth(method = "lm", se = FALSE, color = "#3D657F") +
@@ -492,7 +509,8 @@ This plot repeats the comparison using monthly averages of daily minimum tempera
 
 ## Row 4
 ```{r}
-#| title: "visualization"
+#| fig-width: 10
+#| fig-height: 7
 ggplotly(ggplot(q3_monthly, aes(x = avg_tmin_C, y = total_crashes)) +
   geom_point(alpha = 0.6, color = "#806AB1") +
   geom_smooth(method = "lm", se = FALSE, color = "#3D657F") +
