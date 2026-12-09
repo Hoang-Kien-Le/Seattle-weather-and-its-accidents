@@ -660,5 +660,5 @@ Our group is interested in how Seattle's weather, especially rain, wind, and col
 ### Column
 
 ::: {.card title="Reynard Koei"}
-**Reynard Koei**Reynard Koei (Informatics Major, University of Washington, reynard@uw.edu) I'm interested in how data can help us better understand and solve real-world problems. For this project, I worked on data wrangling by calculating monthly average temperatures and creating graphs to compare them with traffic crashes. I also enjoy finding patterns in data and learning how data analysis can be used to make better decisions.
+**Reynard Koei** (Informatics Major, University of Washington, reynard@uw.edu) I'm interested in how data can help us better understand and solve real-world problems. For this project, I worked on data wrangling by calculating monthly average temperatures and creating graphs to compare them with traffic crashes. I also enjoy finding patterns in data and learning how data analysis can be used to make better decisions.
 :::
